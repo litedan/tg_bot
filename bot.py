@@ -24,9 +24,12 @@ config.require_secrets()
 bot = telebot.TeleBot(config.BOT_TOKEN)
 
 HELP_TEXT = (
-    "Я RAG-агент: ищу ответы в локальной базе знаний и в интернете.\n\n"
-    "Просто задайте вопрос. Если факт есть в базе, я приведу фрагменты как источники; "
-    "для свежих данных могу обратиться к веб-поиску.\n\n"
+    "Я RAG-агент по Counter-Strike 2 и СНГ-сцене: команды, игроки, Major, "
+    "история и особенности игры.\n\n"
+    "Спросите о NAVI, Team Spirit, Virtus.pro, Gambit, BetBoom Team, "
+    "PARIVISION и других командах; о s1mple, donk, m0NESY и других игроках; "
+    "о результатах Major и турниров. Для свежих данных могу искать в интернете.\n\n"
+    "Не помогаю с читами, ставками, личными данными и темами вне CS.\n\n"
     f"Ограничения: до {config.INPUT_MAX_CHARS} символов в запросе и не больше "
     f"{config.INPUT_RATE_LIMIT} сообщений за {int(config.INPUT_RATE_WINDOW)} с.\n\n"
     "Команды:\n"
@@ -113,9 +116,11 @@ def format_status(info: dict) -> str:
         f"• sha256: {info['sha256']}\n"
         f"• проиндексировано: {info['indexed_at'] or 'неизвестно'}\n\n"
         f"Модель ответа: {config.MODEL_NAME}\n"
+        f"Тема: Counter-Strike 2 / СНГ-сцена\n"
         f"Веб-поиск: {'включён' if config.WEB_SEARCH_ENABLED else 'выключен'}\n"
         f"Чтение страниц: {'включено' if config.WEB_READ_ENABLED else 'выключено'}\n"
         f"Перезапись запроса: {'включена' if config.QUERY_REWRITE_ENABLED else 'выключена'}\n"
+        f"Гардрейлы: {'включены' if config.GUARDRAILS_ENABLED else 'выключены'}\n"
         f"Входной слой: до {config.INPUT_MAX_CHARS} символов, "
         f"{config.INPUT_RATE_LIMIT} сообщений / {int(config.INPUT_RATE_WINDOW)} с"
     )

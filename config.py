@@ -61,8 +61,8 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 # --- RAG / индекс ---
 CHROMA_DIR = str(BASE_DIR / "chroma_db")
 KNOWLEDGE_FILE = BASE_DIR / "knowledge.txt"
-# v2 — коллекция с E5 passage-префиксами; при смене модели эмбеддингов меняйте имя.
-COLLECTION_NAME = os.getenv("COLLECTION_NAME", "ru_knowledge_base_v2")
+# Коллекция под базу знаний CS2/СНГ; при смене корпуса или эмбеддингов меняйте имя.
+COLLECTION_NAME = os.getenv("COLLECTION_NAME", "cs2_cis_knowledge_v1")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
 RERANKER_MODEL = os.getenv(
     "RERANKER_MODEL", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
@@ -94,6 +94,12 @@ INPUT_INVISIBLE_MAX_RATIO = min(
     max(_env_float("INPUT_INVISIBLE_MAX_RATIO", 0.05), 0.0), 1.0
 )
 INPUT_INVISIBLE_MIN_CHARS = max(1, _env_int("INPUT_INVISIBLE_MIN_CHARS", 100))
+
+# --- Контентные гардрейлы (guardrails.py) ---
+# Отсекают читы, ставки, личные данные, вредоносные запросы и оффтоп.
+GUARDRAILS_ENABLED = _env_bool("GUARDRAILS_ENABLED", True)
+# Тематический фильтр: бот отвечает только про CS2 и СНГ-сцену.
+TOPIC_GUARD_ENABLED = _env_bool("TOPIC_GUARD_ENABLED", True)
 
 # --- Перезапись поискового запроса с учётом диалога ---
 QUERY_REWRITE_ENABLED = _env_bool("QUERY_REWRITE_ENABLED", True)
