@@ -2,8 +2,8 @@
 
 import unittest
 
-import input_layer
-import prompt_layer
+from app import input_layer
+from app import prompt_layer
 
 
 class InputLayerTests(unittest.TestCase):

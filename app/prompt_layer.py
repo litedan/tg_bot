@@ -22,8 +22,8 @@ import secrets
 import string
 from dataclasses import dataclass
 
-import config
-import input_layer
+from . import config
+from . import input_layer
 
 logger = logging.getLogger(__name__)
 

@@ -15,8 +15,10 @@ import time
 import unicodedata
 from collections import deque
 from dataclasses import dataclass
+from pathlib import Path
 
-import config
+from . import config
+from . import limits
 
 # Символы, которые не относятся к категории Cf, но тоже визуально пустые.
 _EXTRA_INVISIBLE = {
@@ -108,6 +110,7 @@ class InputGuard:
         invisible_ratio: float,
         invisible_min_chars: int,
         max_keys: int = 10_000,
+        storage_path: str | Path | None = None,
     ):
         self.max_chars = max(1, int(max_chars))
         self.rate_limit = max(1, int(rate_limit))
@@ -117,10 +120,22 @@ class InputGuard:
         self.max_keys = max(100, int(max_keys))
         self._hits: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
+        self._persistent = (
+            limits.SlidingWindowLimiter(
+                storage_path,
+                limit=self.rate_limit,
+                window=self.window_seconds,
+                namespace="input",
+            )
+            if storage_path
+            else None
+        )
 
     def _rate_limit(self, user_key: str, now: float) -> int:
         """Скользящее окно. Возвращает 0 или сколько секунд ждать."""
         key = str(user_key)
+        if self._persistent is not None:
+            return self._persistent.check(key, now)
         with self._lock:
             if key not in self._hits and len(self._hits) >= self.max_keys:
                 self._evict_oldest()
@@ -155,7 +170,7 @@ class InputGuard:
                 user_message="Пустой запрос. Напишите вопрос текстом.",
             )
 
-        current = time.monotonic() if now is None else now
+        current = time.time() if now is None else now
         retry_after = self._rate_limit(user_key, current)
         if retry_after:
             return InputDecision(
@@ -217,6 +232,7 @@ GUARD = InputGuard(
     window_seconds=config.INPUT_RATE_WINDOW,
     invisible_ratio=config.INPUT_INVISIBLE_MAX_RATIO,
     invisible_min_chars=config.INPUT_INVISIBLE_MIN_CHARS,
+    storage_path=config.RATE_LIMIT_DB if config.RATE_LIMIT_PERSISTENT else None,
 )
 
 

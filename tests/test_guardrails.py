@@ -2,7 +2,7 @@
 
 import unittest
 
-import guardrails
+from app import guardrails
 
 
 class GuardrailTests(unittest.TestCase):
